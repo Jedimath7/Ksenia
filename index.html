@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ксюшеньке с любовью</title>
+    <meta name="description" content="Нежное признание в любви для Ксюшеньки" />
+    <style>
+      /* Layout */
+      html, body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #fff7fb 0%, #f7faff 50%, #f9fff7 100%);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+        color: #333;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .content {
+        text-align: center;
+        padding: 2rem;
+        max-width: 38rem;
+      }
+      .line {
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: 0.5px;
+        /* Responsive size: min 28px, preferred based on viewport, max 72px */
+        font-size: clamp(28px, 6vw, 72px);
+        margin: 0;
+        word-wrap: break-word;
+      }
+      .hint {
+        margin-top: 1.25rem;
+        color: #7a7a7a;
+        font-size: clamp(14px, 2.8vw, 18px);
+      }
+      .tap-area {
+        position: fixed;
+        inset: 0;
+        cursor: pointer;
+      }
+      /* Soft entrance animation */
+      .enter {
+        animation: fadeInUp 520ms ease both;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.995);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* Floating pastel dots for subtle motion */
+      .bg-dot {
+        position: fixed;
+        border-radius: 999px;
+        filter: blur(26px);
+        opacity: 0.5;
+        pointer-events: none;
+        animation: float 12s ease-in-out infinite;
+        mix-blend-mode: multiply;
+      }
+      .bg-dot.dot1 { background: #ffd6e9; width: 200px; height: 200px; top: 8%; left: 8%; animation-delay: 0s; }
+      .bg-dot.dot2 { background: #d6f0ff; width: 260px; height: 260px; bottom: 10%; right: 12%; animation-delay: 1.5s; }
+      .bg-dot.dot3 { background: #e5ffd6; width: 220px; height: 220px; top: 20%; right: 22%; animation-delay: 0.8s; }
+      @keyframes float {
+        0%   { transform: translateY(0px) translateX(0px); }
+        50%  { transform: translateY(-12px) translateX(6px); }
+        100% { transform: translateY(0px) translateX(0px); }
+      }
+      /* Reduce motion preference */
+      @media (prefers-reduced-motion: reduce) {
+        .enter { animation: none; }
+        .bg-dot { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- subtle floating pastel shapes -->
+    <div class="bg-dot dot1" aria-hidden="true"></div>
+    <div class="bg-dot dot2" aria-hidden="true"></div>
+    <div class="bg-dot dot3" aria-hidden="true"></div>
+
+    <div class="content" role="main" aria-live="polite" aria-atomic="true">
+      <p id="line" class="line enter">Ксюшенька!</p>
+      <div class="hint" id="hint">Коснись или нажми, чтобы продолжить</div>
+    </div>
+    <!-- Invisible full-screen tap area -->
+    <div class="tap-area" id="tap" aria-label="Нажми, чтобы перейти к следующей строке"></div>
+
+    <script>
+      (function () {
+        // Phrases to show, in order
+        const phrases = [
+          "Ксюшенька!",
+          "Я так рад, что мы с тобой встретились.",
+          "Что увидели друг друга.",
+          "Поженились.",
+          "Что родился Катик",
+          "Ты невероятно прекрасная!",
+          "Девчонка моя ясная",
+          "Я тебя люблю ❤️"
+        ];
+
+        // Soft pastel color palette
+        const pastelColors = [
+          "#7a6ad8", // soft violet
+          "#e07a9a", // rose
+          "#5aa9e6", // baby blue
+          "#7ecb8f", // mint
+          "#f2a65a", // peach
+          "#a48bd8", // lavender
+          "#f28fb3", // pink
+          "#64b6ac"  // teal
+        ];
+
+        const lineEl = document.getElementById("line");
+        const tapArea = document.getElementById("tap");
+        const hintEl = document.getElementById("hint");
+
+        let index = 0;
+
+        function setColorFor(index) {
+          const color = pastelColors[index % pastelColors.length];
+          lineEl.style.color = color;
+          hintEl.style.color = "color-mix(in srgb, " + color + " 30%, #666)";
+        }
+
+        function show(indexToShow) {
+          lineEl.classList.remove("enter");
+          // force reflow to restart animation
+          void lineEl.offsetWidth;
+          lineEl.textContent = phrases[indexToShow];
+          setColorFor(indexToShow);
+          lineEl.classList.add("enter");
+          // Hide hint on last line
+          if (indexToShow === phrases.length - 1) {
+            hintEl.textContent = "Нажми, чтобы начать сначала";
+          } else {
+            hintEl.textContent = "Коснись или нажми, чтобы продолжить";
+          }
+        }
+
+        function next() {
+          index = (index + 1) % phrases.length;
+          show(index);
+        }
+
+        // Initialize
+        show(index);
+
+        // Interactions
+        tapArea.addEventListener("click", next);
+        tapArea.addEventListener("touchstart", function (e) {
+          // prevent 300ms delay & accidental zoom
+          e.preventDefault();
+          next();
+        }, { passive: false });
+        window.addEventListener("keydown", function (e) {
+          if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight" || e.key === "ArrowDown") {
+            e.preventDefault();
+            next();
+          }
+          if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+            e.preventDefault();
+            index = (index - 1 + phrases.length) % phrases.length;
+            show(index);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+
